@@ -59,6 +59,15 @@
 
     <div id="body" class="hidden">
       <h2>Vaccine stock card</h2>
+      <div class="q">When does this facility collect vaccine stocks?</div>
+      <div class="choice stack" data-name="collect">
+        <button type="button" data-v="Every immunization clinic day">Every immunization clinic day</button>
+        <button type="button" data-v="Whenever there is low stock">Whenever there is low stock</button>
+        <button type="button" data-v="When LGA store or facility directs them to">When LGA store or facility directs them to</button>
+        <button type="button" data-v="Other">Other, specify</button>
+      </div>
+      <input type="text" id="collectOther" class="hidden" placeholder="When?" style="margin-top:8px">
+
       <div class="q">Did the health worker bring the vaccine stock card to the meeting?</div>
       <div class="choice" data-name="card"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
 
@@ -66,7 +75,6 @@
         <div class="q">Why was the stock card not brought?</div>
         <div class="choice stack" data-name="reason">
           <button type="button" data-v="Forgot it">Forgot it</button>
-          <button type="button" data-v="Left at the facility">Left at the facility</button>
           <button type="button" data-v="The facility does not keep one">The facility does not keep one</button>
           <button type="button" data-v="Other">Other, specify</button>
         </div>
@@ -86,6 +94,10 @@
         <div id="reqBox" class="hidden">
           <div class="q">Has the facility asked the LIO or State for resupply?</div>
           <div class="choice" data-name="requisition"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+          <div id="resupplyBox" class="hidden">
+            <div class="q">Which vaccines did the facility ask for resupply?</div>
+            <div class="chips" id="resupply"></div>
+          </div>
         </div>
       </div>
 
@@ -99,9 +111,10 @@
 
       <div id="sqlns" class="hidden">
         <h2>SQ-LNS stock card</h2>
-        <p class="sub">Ask to see the SQ-LNS stock card. All for <b id="sqMonth"></b>, the past complete month, in the unit on the card.</p>
-        <div class="q">Unit on the stock card</div>
-        <div class="choice" data-name="unit"><button type="button" data-v="Sachets">Sachets</button><button type="button" data-v="Cartons">Cartons</button></div>
+        <p class="sub">Ask to see the SQ-LNS stock card.</p>
+        <div class="q">Is there SQ-LNS in stock this month?</div>
+        <div class="choice" data-name="sqStock"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+        <p class="sub" style="margin-top:12px">The rest is for <b id="sqMonth"></b>, the past complete month, in <b>cartons</b>.</p>
         <label for="sqOpen">Opening balance at the start of the month</label><input type="number" id="sqOpen" min="0" inputmode="numeric">
         <label for="sqRec">Received in the month</label><input type="number" id="sqRec" min="0" inputmode="numeric">
         <label for="sqDist">Distributed in the month</label><input type="number" id="sqDist" min="0" inputmode="numeric">
@@ -109,6 +122,47 @@
         <div id="sqCheck" class="msg hidden"></div>
         <label for="sqDays">Days in the month with no SQ-LNS in stock</label><input type="number" id="sqDays" min="0" max="31" inputmode="numeric">
         <div class="hint">0 to 31.</div>
+      </div>
+
+      <div id="cash" class="hidden">
+        <h2>Cash incentive register</h2>
+        <p class="sub">Ask the health worker to show the cash incentive register.</p>
+        <div class="q">Did the health worker bring the cash incentive register to the meeting?</div>
+        <div class="choice" data-name="ccBrought"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+        <div id="ccNo" class="hidden">
+          <div class="q">Why was the cash incentive register not brought?</div>
+          <div class="choice stack" data-name="ccReason">
+            <button type="button" data-v="Forgot it">Forgot it</button>
+            <button type="button" data-v="The facility does not keep one">The facility does not keep one</button>
+            <button type="button" data-v="Other">Other, specify</button>
+          </div>
+          <input type="text" id="ccReasonOther" class="hidden" placeholder="Why?" style="margin-top:8px">
+        </div>
+        <div id="ccYes" class="hidden">
+          <div class="q">Are there any eligible visits in the register that were not paid the 1,000 NGN?</div>
+          <div class="choice" data-name="ccUnpaid"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+          <div id="ccUnpaidBox" class="hidden">
+            <label for="ccUnpaidN">How many eligible visits were not paid?</label>
+            <input type="number" id="ccUnpaidN" min="1" inputmode="numeric">
+            <div class="q">Why was the caregiver not paid? Pick all that apply.</div>
+            <div class="chips" id="ccWhy"></div>
+            <input type="text" id="ccWhyOther" class="hidden" placeholder="Other reason" style="margin-top:8px">
+          </div>
+          <div class="q">Was the POS agent available on every clinic day this month?</div>
+          <div class="choice" data-name="ccPos"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+          <div id="ccAbsentBox" class="hidden">
+            <label for="ccAbsentN">How many clinic days was the POS agent absent this month?</label>
+            <input type="number" id="ccAbsentN" min="1" max="31" inputmode="numeric">
+            <div id="ccAbsentDays"></div>
+          </div>
+          <div class="q">Was the POS agent late on any clinic day this month?</div>
+          <div class="choice" data-name="ccLate"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+          <div id="ccLateBox" class="hidden">
+            <label for="ccLateN">How many clinic days was the POS agent late this month?</label>
+            <input type="number" id="ccLateN" min="1" max="31" inputmode="numeric">
+            <div id="ccLateDays"></div>
+          </div>
+        </div>
       </div>
 
       <h2>Check and send</h2>
@@ -126,7 +180,13 @@
   const VACCINES = [['bcg', 'BCG'], ['hepb', 'Hep B'], ['opv', 'OPV'], ['ipv', 'IPV'], ['penta', 'Penta'], ['pcv', 'PCV'],
     ['rota', 'Rota'], ['mr', 'MR'], ['vita', 'Vitamin A'], ['yf', 'Yellow fever'], ['mena', 'Men A'],
     ['malaria', 'Malaria']];
-  const SQLNS_FROM = 2027;  // SQ-LNS stock is asked from January 2027
+  // SQ-LNS and cash incentive questions are asked from this date (the Apps Script ignores them before it too)
+  const SHOW_FROM = '2027-01-18';
+  // Shown as a group letter only (blinding)
+  const GROUP = { 'R+A only': 'B', 'R+A+Cash Control': 'C', 'R+A+Outreach': 'D', 'R+A+SQLNS': 'E' };
+  const CC_WHY = ['POS agent was absent from clinic', 'POS agent was late and caregiver came before',
+    'POS agent did not have any cash available', 'Caregiver did not come for an eligible dose',
+    'Vaccines were out of stock', 'Other'];
   const OUTBOX = 'meeting-outbox', FACS = 'meeting-facilities', LAST = 'meeting-last-place';
   const $ = id => document.getElementById(id);
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -160,9 +220,47 @@
       $('stockouts').querySelector('[data-v="None"]').classList.remove('on');
       b.classList.toggle('on');
     }
+    renderResupply();
     refresh();
   });
   const stockouts = () => [...$('stockouts').querySelectorAll('button.on')].map(b => b.dataset.v);
+
+  // resupply: only the vaccines picked as stocked out
+  function renderResupply() {
+    const keep = resupply();
+    $('resupply').innerHTML = stockouts().filter(v => v !== 'None').map(v =>
+      `<button type="button" data-v="${v}"${keep.includes(v) ? ' class="on"' : ''}>${v}</button>`).join('');
+  }
+  const resupply = () => [...$('resupply').querySelectorAll('button.on')].map(b => b.dataset.v);
+  $('resupply').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.classList.toggle('on'); refresh();
+  });
+
+  // cash incentive: reasons not paid (pick all that apply)
+  $('ccWhy').innerHTML = CC_WHY.map(v => `<button type="button" data-v="${v}">${v === 'Other' ? 'Other, specify' : v}</button>`).join('');
+  $('ccWhy').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.classList.toggle('on'); refresh();
+  });
+  const ccWhy = () => [...$('ccWhy').querySelectorAll('button.on')].map(b => b.dataset.v);
+
+  // one date box per absent or late day
+  function renderDays(nId, boxId) {
+    const box = $(boxId);
+    const n = Math.max(0, Math.min(31, parseInt($(nId).value, 10) || 0));
+    const kept = [...box.querySelectorAll('input')].map(i => i.value);
+    box.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const lab = document.createElement('label'); lab.textContent = `Clinic day ${i + 1}`;
+      const inp = document.createElement('input'); inp.type = 'date'; inp.value = kept[i] || '';
+      inp.addEventListener('input', refresh);
+      box.appendChild(lab); box.appendChild(inp);
+    }
+  }
+  const days = boxId => [...$(boxId).querySelectorAll('input')].map(i => i.value);
+  $('ccAbsentN').addEventListener('input', () => { renderDays('ccAbsentN', 'ccAbsentDays'); refresh(); });
+  $('ccLateN').addEventListener('input', () => { renderDays('ccLateN', 'ccLateDays'); refresh(); });
 
   // ---- single-choice button groups ----
   document.querySelectorAll('.choice').forEach(g => g.addEventListener('click', e => {
@@ -205,7 +303,7 @@
     show($('body'), !!f);
     show($('done'), false);
     if (!f) return;
-    $('facInfo').innerHTML = `Facility ID <b>${f.id}</b> · Arm <b>${f.arm}</b>`;
+    $('facInfo').innerHTML = `Facility ID <b>${f.id}</b> · Group <b>${GROUP[f.arm] || '?'}</b>`;
     store(LAST, { state: $('state').value, lga: $('lga').value });
     renderSessions();
     refresh();
@@ -244,18 +342,21 @@
     }
   }
   $('nPlanned').addEventListener('input', () => { renderSessions(); refresh(); });
-  ['lastEntry', 'reasonOther', 'sqOpen', 'sqRec', 'sqDist', 'sqClose', 'sqDays'].forEach(id => $(id).addEventListener('input', refresh));
+  ['lastEntry', 'reasonOther', 'collectOther', 'sqOpen', 'sqRec', 'sqDist', 'sqClose', 'sqDays', 'ccReasonOther',
+   'ccUnpaidN', 'ccWhyOther'].forEach(id => $(id).addEventListener('input', refresh));
   VACCINES.forEach(v => $('d_' + v[0]).addEventListener('input', refresh));
 
   // ---- what applies, the summary and the problems ----
   const isOutreach = f => f && f.arm === 'R+A+Outreach';
-  const isSqlns = f => f && f.arm === 'R+A+SQLNS' && now.getFullYear() >= SQLNS_FROM;
+  const isSqlns = f => f && f.arm === 'R+A+SQLNS' && todayIso >= SHOW_FROM;
+  const isCash = f => f && f.arm === 'R+A+Cash Control' && todayIso >= SHOW_FROM;
   const val = id => $(id).value.trim();
   const whole = v => /^\d+$/.test(v);
+  const atLeast1 = v => /^\d+$/.test(v) && Number(v) >= 1;
 
   function collect() {
     const f = facility(), card = pick.card;
-    const form = { id: f.id, date: todayIso, card: card };
+    const form = { id: f.id, date: todayIso, card: card, collect: pick.collect, collect_other: val('collectOther') };
     if (card === 'No') { form.reason = pick.reason; form.reason_other = val('reasonOther'); }
     if (card === 'Yes') {
       form.last_entry = val('lastEntry');
@@ -263,19 +364,35 @@
       VACCINES.forEach(v => { form.doses[v[0]] = $('na_' + v[0]).checked ? 'NA' : val('d_' + v[0]); });
       form.stockouts = stockouts();
       form.requisition = pick.requisition;
+      if (form.requisition === 'Yes') form.resupply = resupply();
     }
     if (isOutreach(f)) {
       form.sessions = [...$('sessions').querySelectorAll('.session')].map(s => ({
         date: s.querySelector('input[type=date]').value, community: s.querySelector('select').value,
         other: s.querySelector('input[type=text]').value.trim() }));
     }
-    if (isSqlns(f)) form.sqlns = { unit: pick.unit, open: val('sqOpen'), received: val('sqRec'), distributed: val('sqDist'),
+    if (isSqlns(f)) form.sqlns = { stock: pick.sqStock, open: val('sqOpen'), received: val('sqRec'), distributed: val('sqDist'),
                                    close: val('sqClose'), days: val('sqDays') };
+    if (isCash(f)) {
+      const c = { brought: pick.ccBrought };
+      if (c.brought === 'No') { c.reason = pick.ccReason; c.reason_other = val('ccReasonOther'); }
+      if (c.brought === 'Yes') {
+        c.unpaid = pick.ccUnpaid;
+        if (c.unpaid === 'Yes') { c.unpaid_n = val('ccUnpaidN'); c.why = ccWhy(); c.why_other = val('ccWhyOther'); }
+        c.pos_every_day = pick.ccPos;
+        if (c.pos_every_day === 'No') { c.absent_n = val('ccAbsentN'); c.absent_days = days('ccAbsentDays'); }
+        c.late = pick.ccLate;
+        if (c.late === 'Yes') { c.late_n = val('ccLateN'); c.late_days = days('ccLateDays'); }
+      }
+      form.cash = c;
+    }
     return form;
   }
 
   function problems(form) {
     const p = [];
+    if (!form.collect) p.push('Pick when the facility collects vaccine stocks.');
+    if (form.collect === 'Other' && !form.collect_other) p.push('Write when the facility collects vaccine stocks.');
     if (!form.card) p.push('Say whether the stock card was brought.');
     if (form.card === 'No' && !form.reason) p.push('Pick why the stock card was not brought.');
     if (form.card === 'No' && form.reason === 'Other' && !form.reason_other) p.push('Write why the stock card was not brought.');
@@ -287,6 +404,7 @@
       if (!form.stockouts.length) p.push('Pick the vaccines with a stockout in the last 3 months, or None.');
       const hadStockout = form.stockouts.length && form.stockouts[0] !== 'None';
       if (hadStockout && !form.requisition) p.push('Say whether resupply was requested.');
+      if (hadStockout && form.requisition === 'Yes' && !(form.resupply || []).length) p.push('Pick the vaccines the facility asked for resupply.');
     }
     if (form.sessions !== undefined) {
       if (!whole(val('nPlanned'))) p.push('Enter how many outreach sessions are planned (0 if none).');
@@ -298,9 +416,33 @@
     }
     if (form.sqlns) {
       const s = form.sqlns;
-      if (!s.unit) p.push('Pick the unit on the SQ-LNS stock card.');
+      if (!s.stock) p.push('Say whether there is SQ-LNS in stock this month.');
       if (![s.open, s.received, s.distributed, s.close, s.days].every(whole)) p.push('Enter every SQ-LNS number (whole numbers, 0 if none).');
       else if (Number(s.days) > 31) p.push('SQ-LNS stock-out days must be 0 to 31.');
+    }
+    if (form.cash) {
+      const c = form.cash;
+      if (!c.brought) p.push('Say whether the cash incentive register was brought.');
+      if (c.brought === 'No' && !c.reason) p.push('Pick why the cash incentive register was not brought.');
+      if (c.brought === 'No' && c.reason === 'Other' && !c.reason_other) p.push('Write why the cash incentive register was not brought.');
+      if (c.brought === 'Yes') {
+        if (!c.unpaid) p.push('Say whether any eligible visits were not paid.');
+        if (c.unpaid === 'Yes') {
+          if (!atLeast1(c.unpaid_n)) p.push('Enter how many eligible visits were not paid (1 or more).');
+          if (!c.why.length) p.push('Pick why the caregivers were not paid.');
+          if (c.why.includes('Other') && !c.why_other) p.push('Write the other reason caregivers were not paid.');
+        }
+        if (!c.pos_every_day) p.push('Say whether the POS agent was there on every clinic day.');
+        if (c.pos_every_day === 'No') {
+          if (!atLeast1(c.absent_n) || Number(c.absent_n) > 31) p.push('Enter how many clinic days the POS agent was absent (1 to 31).');
+          else if (c.absent_days.some(d => !d)) p.push('Enter every clinic day the POS agent was absent.');
+        }
+        if (!c.late) p.push('Say whether the POS agent was late on any clinic day.');
+        if (c.late === 'Yes') {
+          if (!atLeast1(c.late_n) || Number(c.late_n) > 31) p.push('Enter how many clinic days the POS agent was late (1 to 31).');
+          else if (c.late_days.some(d => !d)) p.push('Enter every clinic day the POS agent was late.');
+        }
+      }
     }
     return p;
   }
@@ -310,10 +452,20 @@
     show($('noCard'), pick.card === 'No');
     show($('card'), pick.card === 'Yes');
     show($('reasonOther'), pick.reason === 'Other');
+    show($('collectOther'), pick.collect === 'Other');
     const so = stockouts();
     show($('reqBox'), so.length > 0 && so[0] !== 'None');
+    show($('resupplyBox'), pick.requisition === 'Yes');
     show($('outreach'), isOutreach(f));
     show($('sqlns'), isSqlns(f));
+    show($('cash'), isCash(f));
+    show($('ccNo'), pick.ccBrought === 'No');
+    show($('ccYes'), pick.ccBrought === 'Yes');
+    show($('ccReasonOther'), pick.ccReason === 'Other');
+    show($('ccUnpaidBox'), pick.ccUnpaid === 'Yes');
+    show($('ccWhyOther'), ccWhy().includes('Other'));
+    show($('ccAbsentBox'), pick.ccPos === 'No');
+    show($('ccLateBox'), pick.ccLate === 'Yes');
     const o = val('sqOpen'), r = val('sqRec'), d = val('sqDist'), c = val('sqClose');
     if ([o, r, d, c].every(whole)) {
       const exp = Number(o) + Number(r) - Number(d);
@@ -334,7 +486,10 @@
       rows.push(['Stockouts, 3 months', form.stockouts.join(', ') || '…']);
     }
     if (form.sessions) rows.push(['Outreach sessions planned', String(form.sessions.length)]);
-    if (form.sqlns) rows.push(['SQ-LNS closing balance', form.sqlns.close ? form.sqlns.close + ' ' + (form.sqlns.unit || '').toLowerCase() : '…']);
+    if (form.sqlns) rows.push(['SQ-LNS closing balance', form.sqlns.close ? form.sqlns.close + ' cartons' : '…']);
+    if (form.cash) rows.push(['Cash incentive register', form.cash.brought === 'Yes' ?
+      'Brought' + (form.cash.unpaid === 'Yes' ? ', ' + (form.cash.unpaid_n || '…') + ' visits not paid' : '') :
+      form.cash.brought === 'No' ? 'Not brought' : '…']);
     $('summary').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[1].replace(/</g, '&lt;')}</span></div>`).join('');
     show($('problem'), false);
   }
@@ -393,9 +548,9 @@
     show($('done'), true);
     // reset the answers for the next facility
     Object.keys(pick).forEach(k => delete pick[k]);
-    document.querySelectorAll('.choice button, #stockouts button').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.choice button, .chips button').forEach(b => b.classList.remove('on'));
     $('f').querySelectorAll('input').forEach(i => { if (i.type === 'checkbox') i.checked = false; else i.value = ''; i.disabled = false; });
-    $('sessions').innerHTML = '';
+    ['sessions', 'resupply', 'ccAbsentDays', 'ccLateDays'].forEach(id => { $(id).innerHTML = ''; });
     $('fac').value = '';
     show($('facInfo'), false); show($('body'), false);
     window.scrollTo(0, 0);
